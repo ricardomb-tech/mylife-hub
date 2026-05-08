@@ -1,0 +1,131 @@
+@import url('https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Inter:wght@300;400;500;600;700&display=swap');
+@import "@angular/material/prebuilt-themes/pink-bluegrey.css";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Architects Daughter', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  /* Default Dark Mode (Midday Sketch) */
+  --bg-app: #ffffff;
+  --bg-surface: #ffffff;
+  --border-color: #000000;
+  --text-primary: #000000;
+  --text-secondary: #71717a;
+  --accent-color: #000000;
+  --primary-btn-bg: #000000;
+  --primary-btn-text: #ffffff;
+  
+  color-scheme: light;
+}
+
+:root.dark-mode {
+  /* Dark Mode Sketch */
+  --bg-app: #000000;
+  --bg-surface: #000000;
+  --border-color: #ffffff;
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1aa;
+  --accent-color: #ffffff;
+  --primary-btn-bg: #ffffff;
+  --primary-btn-text: #000000;
+  
+  color-scheme: dark;
+}
+
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  background: var(--bg-app);
+  color: var(--text-primary);
+  transition: background-color 0.3s, color 0.3s;
+  position: relative;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url('assets/images/bg-network.png');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.03;
+  filter: grayscale(100%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.4) 1px, transparent 1px);
+  background-size: 20px 20px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Sketchy Borders Utility */
+.sketch-border {
+  border: 2px solid var(--border-color) !important;
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px !important;
+}
+
+
+
+
+
+/* Minimalist Utilities */
+.midday-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 24px;
+}
+
+.btn-primary {
+  background: var(--primary-btn-bg);
+  color: var(--primary-btn-text);
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Material Overrides */
+.mat-mdc-button { border-radius: 6px !important; }
+
+.mat-mdc-paginator {
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+}
+
+.cdk-overlay-container .mat-mdc-menu-panel,
+.cdk-overlay-container .mat-mdc-dialog-container .mdc-dialog__surface {
+  background-color: var(--bg-surface) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.mat-mdc-menu-item { color: var(--text-primary) !important; }
+
+.error-text { color: #ef4444; font-size: 0.75rem; margin-top: 4px; font-weight: 600; }
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }

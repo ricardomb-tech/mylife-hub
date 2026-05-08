@@ -1,0 +1,159 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="activity-form-content">
+  <div class="form-body">
+    <!-- Suggestions -->
+    <div class="form-group full-width">
+      <label>Sugerencias rápidas</label>
+      <div class="suggestions-grid">
+        @for (s of suggestions; track s.title) {
+          <button type="button" class="suggestion-pill sketch-border" (click)="selectSuggestion(s)">
+            <mat-icon>{{ s.icon }}</mat-icon>{{ s.title }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Title -->
+    <div class="form-group full-width">
+      <label>Título de la actividad</label>
+      <div class="input-wrapper" [class.error]="form.get('title')?.touched && form.get('title')?.invalid">
+        <mat-icon>title</mat-icon>
+        <input type="text" formControlName="title" placeholder="Ej: Entrenamiento de la mañana">
+      </div>
+      @if (form.get('title')?.touched && form.get('title')?.hasError('required')) {
+        <span class="error-text">El título es requerido</span>
+      }
+    </div>
+
+    <!-- Description -->
+    <div class="form-group full-width">
+      <label>Descripción (Opcional)</label>
+      <div class="input-wrapper">
+        <textarea formControlName="description" rows="3" placeholder="Añade más detalles..."></textarea>
+      </div>
+    </div>
+
+    <!-- Grid: category, priority, date, time -->
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Categoría</label>
+        <div class="input-wrapper">
+          <mat-icon>category</mat-icon>
+          <select formControlName="category">
+            @for (cat of categories; track cat) { <option [value]="cat">{{ cat }}</option> }
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Prioridad</label>
+        <div class="input-wrapper">
+          <mat-icon>priority_high</mat-icon>
+          <select formControlName="priority">
+            @for (p of priorities; track p) { <option [value]="p">{{ p }}</option> }
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Fecha</label>
+        <div class="input-wrapper">
+          <mat-icon>calendar_today</mat-icon>
+          <input type="date" formControlName="scheduledDate">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Hora</label>
+        <div class="input-wrapper">
+          <mat-icon>access_time</mat-icon>
+          <input type="time" formControlName="scheduledTime">
+        </div>
+      </div>
+    </div>
+
+    <!-- Estimated duration -->
+    <div class="form-group full-width">
+      <label>Duración estimada (minutos)</label>
+      <div class="input-wrapper" [class.error]="form.get('estimatedMinutes')?.touched && form.get('estimatedMinutes')?.invalid">
+        <mat-icon>timer</mat-icon>
+        <input type="number" formControlName="estimatedMinutes" placeholder="Ej: 30" min="1" max="1440">
+      </div>
+    </div>
+
+    <!-- Recurrence -->
+    <div class="form-group full-width">
+      <label>Repetición</label>
+      <div class="input-wrapper">
+        <mat-icon>repeat</mat-icon>
+        <select formControlName="recurrencePattern">
+          @for (r of recurrencePatterns; track r.value) { <option [value]="r.value">{{ r.label }}</option> }
+        </select>
+      </div>
+    </div>
+
+    @if (isRecurring) {
+      <div class="form-group full-width recurrence-end">
+        <label>Repetir hasta (opcional)</label>
+        <div class="input-wrapper">
+          <mat-icon>event_busy</mat-icon>
+          <input type="date" formControlName="recurrenceEndDate">
+        </div>
+        <span class="hint-text">Si no se define, la actividad se repetirá indefinidamente</span>
+      </div>
+    }
+
+    <!-- Energy level -->
+    <div class="form-group full-width">
+      <label>Nivel de energía</label>
+      <div class="energy-group">
+        @for (e of energyLevels; track e.value) {
+          <button
+            type="button"
+            class="energy-opt"
+            [class.selected]="form.get('energyLevel')?.value === e.value"
+            (click)="form.get('energyLevel')?.setValue(e.value)"
+          >{{ e.icon }} {{ e.label }}</button>
+        }
+        @if (form.get('energyLevel')?.value) {
+          <button type="button" class="energy-opt clear" (click)="form.get('energyLevel')?.setValue(null)">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Icon Picker -->
+    <div class="form-group full-width">
+      <label>Elegir Icono</label>
+      <div class="icon-picker">
+        @for (icon of availableIcons; track icon) {
+          <div class="icon-option" [class.selected]="form.get('icon')?.value === icon" (click)="form.get('icon')?.setValue(icon)">
+            <mat-icon>{{ icon }}</mat-icon>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Template toggle -->
+    <div class="form-group full-width">
+      <label class="template-toggle" [class.active]="form.get('isTemplate')?.value">
+        <input type="checkbox" formControlName="isTemplate" style="display:none">
+        <mat-icon>content_copy</mat-icon>
+        <span>Guardar como plantilla reutilizable</span>
+        <span class="toggle-hint">No aparecerá en la lista principal</span>
+      </label>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="form-error">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="form-footer">
+    <button type="button" class="secondary-btn" (click)="cancel.emit()">Cancelar</button>
+    <button type="submit" class="primary-btn" [disabled]="form.invalid || submitting()">
+      @if (submitting()) { <span class="loader-mini"></span> }
+      @else { {{ activity ? 'Guardar Cambios' : (form.get('isTemplate')?.value ? 'Crear Plantilla' : 'Crear Actividad') }} }
+    </button>
+  </div>
+</form>

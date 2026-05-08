@@ -1,0 +1,45 @@
+<div class="steps-container">
+  @if (loading()) {
+    <span class="steps-loading">Cargando pasos...</span>
+  } @else {
+    <!-- Progress bar -->
+    @if (steps().length > 0) {
+      <div class="steps-progress">
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="progressPercent()"></div>
+        </div>
+        <span class="progress-label">{{ completedCount() }}/{{ totalCount() }} — {{ progressPercent() }}%</span>
+
+      </div>
+    }
+
+    <!-- Step list -->
+    <ul class="step-list">
+      @for (step of steps(); track step.id) {
+        <li class="step-item" [class.completed]="step.completed">
+          <button class="step-check" (click)="toggleStep(step)" [class.checked]="step.completed">
+            @if (step.completed) { <mat-icon>check</mat-icon> }
+          </button>
+          <span class="step-desc">{{ step.description }}</span>
+          <button class="step-delete" (click)="deleteStep(step)">
+            <mat-icon>close</mat-icon>
+          </button>
+        </li>
+      }
+    </ul>
+
+    <!-- Add step input -->
+    <div class="add-step-row">
+      <input
+        type="text"
+        [(ngModel)]="newStepText"
+        placeholder="Agregar paso..."
+        (keydown.enter)="addStep()"
+        class="add-step-input"
+      >
+      <button class="add-step-btn" (click)="addStep()" [disabled]="!newStepText.trim() || adding()">
+        <mat-icon>add</mat-icon>
+      </button>
+    </div>
+  }
+</div>

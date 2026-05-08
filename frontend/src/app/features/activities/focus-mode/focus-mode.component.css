@@ -1,0 +1,234 @@
+.focus-panel {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 280px;
+  background: var(--bg-app);
+  border: 2px solid var(--border-color);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  padding: 20px;
+  z-index: 2000;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+.focus-panel.break-mode {
+  border-color: #38bdf8;
+}
+
+.focus-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.phase-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-color, #a78bfa);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.phase-badge.break { color: #38bdf8; }
+
+.pomo-count {
+  font-size: 0.65rem;
+  background: var(--bg-surface);
+  padding: 2px 6px;
+  border-radius: 99px;
+  border: 1px solid var(--border-color);
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: #71717a;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.close-btn:hover { color: var(--text-primary); }
+.close-btn mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
+.focus-activity {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-primary);
+}
+
+/* Timer ring */
+.timer-ring {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto;
+}
+
+.ring-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring-track {
+  fill: none;
+  stroke: var(--border-color);
+  stroke-width: 6;
+}
+
+.ring-fill {
+  fill: none;
+  stroke: var(--accent-color, #a78bfa);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 276.46;
+  stroke-dashoffset: 276.46;
+  transition: stroke-dashoffset 0.9s linear;
+}
+
+.ring-fill.break-fill { stroke: #38bdf8; }
+
+.timer-display {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-ring.running .timer-display { color: var(--accent-color, #a78bfa); }
+
+/* Controls */
+.focus-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+
+.ctrl-btn {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.ctrl-btn:hover { border-color: var(--accent-color); }
+
+.ctrl-btn.primary {
+  background: var(--primary-btn-bg);
+  color: var(--primary-btn-text);
+  border-color: transparent;
+}
+
+.ctrl-btn mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
+.done-btn { color: #22c55e; border-color: #22c55e33; }
+.done-btn:hover { background: #22c55e15; }
+
+/* Done prompt */
+.done-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.done-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin: 0;
+  text-align: center;
+}
+
+.energy-select label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #71717a;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.energy-opts {
+  display: flex;
+  gap: 6px;
+}
+
+.energy-btn {
+  flex: 1;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 6px 4px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  font-family: inherit;
+}
+
+.energy-btn.selected {
+  border-color: var(--accent-color);
+  background: var(--accent-color, #a78bfa)22;
+}
+
+.note-input {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 8px;
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-family: inherit;
+  resize: none;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.prompt-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.prompt-actions .ctrl-btn { flex: 1; justify-content: center; }
+
+.cancel-prompt {
+  background: none;
+  border: none;
+  color: #71717a;
+  font-size: 0.72rem;
+  cursor: pointer;
+  text-align: center;
+  font-family: inherit;
+  text-decoration: underline;
+}

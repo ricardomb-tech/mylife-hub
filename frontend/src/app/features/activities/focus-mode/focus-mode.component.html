@@ -1,0 +1,76 @@
+<div class="focus-panel" [class.break-mode]="phase() === 'BREAK'">
+  <!-- Header -->
+  <div class="focus-header">
+    <div class="phase-badge" [class.break]="phase() === 'BREAK'">
+      {{ phase() === 'WORK' ? '🎯 Foco' : '☕ Descanso' }}
+      @if (pomodoros() > 0) { <span class="pomo-count">🍅×{{ pomodoros() }}</span> }
+    </div>
+    <button class="close-btn" (click)="closed.emit()"><mat-icon>close</mat-icon></button>
+  </div>
+
+  <!-- Activity title -->
+  <p class="focus-activity">{{ activity.title }}</p>
+
+  <!-- Timer circle -->
+  <div class="timer-ring" [class.running]="isRunning()">
+    <svg viewBox="0 0 100 100" class="ring-svg">
+      <circle cx="50" cy="50" r="44" class="ring-track"/>
+      <circle cx="50" cy="50" r="44" class="ring-fill"
+        [style.stroke-dashoffset]="276.46 - (progressAngle / 360 * 276.46)"
+        [class.break-fill]="phase() === 'BREAK'"/>
+    </svg>
+    <div class="timer-display">{{ timeDisplay }}</div>
+  </div>
+
+  <!-- Controls -->
+  @if (!showDonePrompt()) {
+    <div class="focus-controls">
+      <button class="ctrl-btn" (click)="reset()" title="Reiniciar">
+        <mat-icon>restart_alt</mat-icon>
+      </button>
+      <button class="ctrl-btn primary" (click)="startPause()">
+        <mat-icon>{{ isRunning() ? 'pause' : 'play_arrow' }}</mat-icon>
+        {{ isRunning() ? 'Pausar' : 'Iniciar' }}
+      </button>
+      <button class="ctrl-btn done-btn" (click)="markDone()" title="Completar actividad">
+        <mat-icon>check_circle</mat-icon>
+      </button>
+    </div>
+  }
+
+  <!-- Done / Break prompt -->
+  @if (showDonePrompt()) {
+    <div class="done-prompt">
+      <p class="done-title">¡Pomodoro completado! ⚡</p>
+
+      <div class="energy-select">
+        <label>Nivel de energía</label>
+        <div class="energy-opts">
+          @for (opt of energyOptions; track opt.value) {
+            <button
+              class="energy-btn"
+              [class.selected]="energyLevel() === opt.value"
+              (click)="energyLevel.set(opt.value)"
+            >{{ opt.icon }} {{ opt.label }}</button>
+          }
+        </div>
+      </div>
+
+      <textarea
+        class="note-input"
+        [(ngModel)]="$any(this).completionNote"
+        placeholder="Nota de cierre (opcional)..."
+        rows="2"
+      ></textarea>
+
+      <div class="prompt-actions">
+        <button class="ctrl-btn" (click)="startBreak()">☕ Descanso</button>
+        <button class="ctrl-btn primary" (click)="confirmDone()">
+          <mat-icon>check</mat-icon> Marcar DONE
+        </button>
+      </div>
+
+      <button class="cancel-prompt" (click)="cancelDone()">Seguir trabajando</button>
+    </div>
+  }
+</div>

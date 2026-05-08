@@ -2,6 +2,7 @@ package com.rickmartinez.mylifehub.activities;
 
 import com.rickmartinez.mylifehub.activities.dto.ActivityRequest;
 import com.rickmartinez.mylifehub.activities.dto.ActivityResponse;
+import com.rickmartinez.mylifehub.activities.dto.ActivityStepResponse;
 import com.rickmartinez.mylifehub.user.User;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -11,8 +12,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-05-07T23:36:33-0500",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.10 (Eclipse Adoptium)"
+    date = "2026-05-08T15:33:42-0500",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.10 (JetBrains s.r.o.)"
 )
 @Component
 public class ActivityMapperImpl implements ActivityMapper {
@@ -31,9 +32,14 @@ public class ActivityMapperImpl implements ActivityMapper {
         activity.setPriority( request.priority() );
         activity.setScheduledDate( request.scheduledDate() );
         activity.setScheduledTime( request.scheduledTime() );
-        activity.setRecurring( request.recurring() );
+        activity.setRecurrenceEndDate( request.recurrenceEndDate() );
+        activity.setEstimatedMinutes( request.estimatedMinutes() );
+        activity.setEnergyLevel( request.energyLevel() );
+        activity.setProjectId( request.projectId() );
+        activity.setIcon( request.icon() );
 
         activity.setStatus( request.status() != null ? request.status() : com.rickmartinez.mylifehub.activities.ActivityStatus.PENDING );
+        activity.setRecurrencePattern( request.recurrencePattern() != null ? request.recurrencePattern() : com.rickmartinez.mylifehub.activities.RecurrencePattern.NONE );
 
         return activity;
     }
@@ -53,7 +59,16 @@ public class ActivityMapperImpl implements ActivityMapper {
         ActivityStatus status = null;
         LocalDate scheduledDate = null;
         LocalTime scheduledTime = null;
-        boolean recurring = false;
+        RecurrencePattern recurrencePattern = null;
+        LocalDate recurrenceEndDate = null;
+        Integer estimatedMinutes = null;
+        LocalDateTime startedAt = null;
+        LocalDateTime completedAt = null;
+        EnergyLevel energyLevel = null;
+        Long projectId = null;
+        int stepCount = 0;
+        int completedStepCount = 0;
+        String icon = null;
         LocalDateTime createdAt = null;
         LocalDateTime updatedAt = null;
 
@@ -66,11 +81,23 @@ public class ActivityMapperImpl implements ActivityMapper {
         status = activity.getStatus();
         scheduledDate = activity.getScheduledDate();
         scheduledTime = activity.getScheduledTime();
-        recurring = activity.isRecurring();
+        recurrencePattern = activity.getRecurrencePattern();
+        recurrenceEndDate = activity.getRecurrenceEndDate();
+        estimatedMinutes = activity.getEstimatedMinutes();
+        startedAt = activity.getStartedAt();
+        completedAt = activity.getCompletedAt();
+        energyLevel = activity.getEnergyLevel();
+        projectId = activity.getProjectId();
+        stepCount = activity.getStepCount();
+        completedStepCount = activity.getCompletedStepCount();
+        icon = activity.getIcon();
         createdAt = activity.getCreatedAt();
         updatedAt = activity.getUpdatedAt();
 
-        ActivityResponse activityResponse = new ActivityResponse( id, title, description, category, priority, status, scheduledDate, scheduledTime, recurring, userId, createdAt, updatedAt );
+        Long actualMinutes = computeActualMinutes(activity);
+        boolean isTemplate = false;
+
+        ActivityResponse activityResponse = new ActivityResponse( id, title, description, category, priority, status, scheduledDate, scheduledTime, recurrencePattern, recurrenceEndDate, estimatedMinutes, startedAt, completedAt, actualMinutes, energyLevel, projectId, isTemplate, stepCount, completedStepCount, icon, userId, createdAt, updatedAt );
 
         return activityResponse;
     }
@@ -87,9 +114,39 @@ public class ActivityMapperImpl implements ActivityMapper {
         activity.setPriority( request.priority() );
         activity.setScheduledDate( request.scheduledDate() );
         activity.setScheduledTime( request.scheduledTime() );
-        activity.setRecurring( request.recurring() );
+        activity.setRecurrenceEndDate( request.recurrenceEndDate() );
+        activity.setEstimatedMinutes( request.estimatedMinutes() );
+        activity.setEnergyLevel( request.energyLevel() );
+        activity.setProjectId( request.projectId() );
+        activity.setIcon( request.icon() );
 
         activity.setStatus( request.status() != null ? request.status() : activity.getStatus() );
+        activity.setRecurrencePattern( request.recurrencePattern() != null ? request.recurrencePattern() : activity.getRecurrencePattern() );
+    }
+
+    @Override
+    public ActivityStepResponse toStepResponse(ActivityStep step) {
+        if ( step == null ) {
+            return null;
+        }
+
+        Long id = null;
+        String description = null;
+        boolean completed = false;
+        int position = 0;
+        LocalDateTime completedAt = null;
+        LocalDateTime createdAt = null;
+
+        id = step.getId();
+        description = step.getDescription();
+        completed = step.isCompleted();
+        position = step.getPosition();
+        completedAt = step.getCompletedAt();
+        createdAt = step.getCreatedAt();
+
+        ActivityStepResponse activityStepResponse = new ActivityStepResponse( id, description, completed, position, completedAt, createdAt );
+
+        return activityStepResponse;
     }
 
     private Long activityUserId(Activity activity) {

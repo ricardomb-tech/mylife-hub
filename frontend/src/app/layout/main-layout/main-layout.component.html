@@ -1,0 +1,84 @@
+<div class="app-container">
+  <!-- Modern Floating Sidebar -->
+  <aside class="sidebar glass-effect" [class.collapsed]="isSidebarCollapsed()">
+    <div class="sidebar-header">
+      <div class="logo-area">
+        <div class="logo-container">
+          <mat-icon>hub</mat-icon>
+        </div>
+        <span class="app-name" *ngIf="!isSidebarCollapsed()">MyLife Hub</span>
+      </div>
+
+      <button mat-icon-button (click)="toggleSidebar()" class="toggle-btn">
+        <mat-icon>{{ isSidebarCollapsed() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      @for (item of navItems; track item.route) {
+        @if (item.disabled) {
+          <div class="nav-item disabled" [matTooltip]="'Próximamente'" matTooltipPosition="right">
+            <mat-icon>{{ item.icon }}</mat-icon>
+            <span *ngIf="!isSidebarCollapsed()">{{ item.label }}</span>
+            <span class="soon-badge" *ngIf="!isSidebarCollapsed()">Soon</span>
+          </div>
+        } @else {
+          <a class="nav-item" 
+             [routerLink]="item.route" 
+             routerLinkActive="active"
+             [matTooltip]="isSidebarCollapsed() ? item.label : ''" 
+             matTooltipPosition="right">
+            <mat-icon>{{ item.icon }}</mat-icon>
+            <span *ngIf="!isSidebarCollapsed()">{{ item.label }}</span>
+          </a>
+        }
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-pill glass-effect" *ngIf="!isSidebarCollapsed()">
+        <div class="user-avatar">
+          {{ authService.currentUser()?.name?.charAt(0) ?? 'U' }}
+        </div>
+        <div class="user-meta">
+          <span class="name">{{ authService.currentUser()?.name }}</span>
+          <span class="role">Free Plan</span>
+        </div>
+        <button mat-icon-button (click)="authService.logout()" class="logout-btn">
+          <mat-icon>logout</mat-icon>
+        </button>
+      </div>
+      <button mat-icon-button *ngIf="isSidebarCollapsed()" (click)="authService.logout()" class="logout-btn-mini">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-wrapper">
+    <header class="top-header glass-effect">
+      <div class="header-left">
+        <h1 class="page-title">{{ pageTitle }}</h1>
+      </div>
+      <div class="header-right">
+        <div class="search-box glass-effect">
+          <mat-icon>search</mat-icon>
+          <input type="text" placeholder="Search anything... (⌘K)">
+        </div>
+        <div class="actions">
+          <button mat-icon-button (click)="toggleTheme()" [matTooltip]="isLightMode() ? 'Modo Oscuro' : 'Modo Claro'">
+            <mat-icon>{{ isLightMode() ? 'dark_mode' : 'light_mode' }}</mat-icon>
+          </button>
+          <button mat-icon-button><mat-icon>notifications</mat-icon></button>
+          <button mat-icon-button><mat-icon>settings</mat-icon></button>
+        </div>
+
+      </div>
+    </header>
+
+    <section class="content-viewport">
+      <router-outlet />
+    </section>
+  </main>
+</div>
+

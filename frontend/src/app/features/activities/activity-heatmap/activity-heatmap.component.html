@@ -1,0 +1,47 @@
+<div class="heatmap-wrapper">
+  <div class="heatmap-header">
+    <span class="heatmap-title">Actividad — último año</span>
+    <div class="legend">
+      <span class="legend-label">Menos</span>
+      <span class="legend-cell i0"></span>
+      <span class="legend-cell i1"></span>
+      <span class="legend-cell i2"></span>
+      <span class="legend-cell i3"></span>
+      <span class="legend-cell i4"></span>
+      <span class="legend-label">Más</span>
+    </div>
+  </div>
+
+  <div class="heatmap-grid-wrapper">
+    <div class="day-labels">
+      @for (d of dayLabels; track d) {
+        <span class="day-label">{{ d }}</span>
+      }
+    </div>
+
+
+    <div class="heatmap-scroll">
+      <!-- Month labels -->
+      <div class="month-labels">
+        @for (m of months(); track m.col) {
+          <span class="month-label" [style.grid-column]="m.col + 1">{{ m.label }}</span>
+        }
+      </div>
+
+      <!-- Grid of weeks -->
+      <div class="weeks-grid">
+        @for (week of weeks(); track $index) {
+          <div class="week-col">
+            @for (cell of week; track $index) {
+              <div
+                class="hm-cell"
+                [class]="intensityClass(cell.count)"
+                [matTooltip]="cell.label"
+              ></div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

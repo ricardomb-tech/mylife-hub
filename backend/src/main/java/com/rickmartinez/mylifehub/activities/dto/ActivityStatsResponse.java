@@ -5,5 +5,9 @@ public record ActivityStatsResponse(
         long totalInProgress,
         long totalDone,
         long completedThisWeek,
-        long createdThisWeek
+        long createdThisWeek,
+        Long avgCompletionMinutes,
+        double weeklyCompletionRate,
+        int currentStreak,
+        int longestStreak
 ) {}

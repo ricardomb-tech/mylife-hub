@@ -1,0 +1,272 @@
+<div class="page-container">
+  <!-- Header with Stats -->
+  <header class="list-header">
+    <div class="header-info">
+      <h1>Actividades</h1>
+      <p class="subtitle">Gestiona tus tareas y progreso diario.</p>
+    </div>
+
+    @if (svc.stats(); as s) {
+      <div class="stats-mini-grid">
+        <div class="stat-pill pending">
+          <span class="dot"></span>
+          <span class="count">{{ s.totalPending }}</span>
+          <span class="label">Pendientes</span>
+        </div>
+        <div class="stat-pill progress">
+          <span class="dot"></span>
+          <span class="count">{{ s.totalInProgress }}</span>
+          <span class="label">En curso</span>
+        </div>
+        <div class="stat-pill done">
+          <span class="dot"></span>
+          <span class="count">{{ s.totalDone }}</span>
+          <span class="label">Hechas</span>
+        </div>
+        <div class="stat-pill rate">
+          <span class="dot"></span>
+          <span class="count">{{ s.weeklyCompletionRate | number:'1.0-0' }}%</span>
+          <span class="label">Esta semana</span>
+        </div>
+        <div class="stat-pill streak" [matTooltip]="'Racha máxima: ' + s.longestStreak + ' días'">
+          <span class="dot"></span>
+          <span class="count">🔥 {{ s.currentStreak }}</span>
+          <span class="label">Racha actual</span>
+        </div>
+        @if (s.avgCompletionMinutes) {
+          <div class="stat-pill avg-time">
+            <span class="dot"></span>
+            <span class="count">{{ formatMinutes(s.avgCompletionMinutes) }}</span>
+            <span class="label">Tiempo medio</span>
+          </div>
+        }
+      </div>
+    }
+  </header>
+
+  <!-- Control Bar -->
+  <div class="control-bar">
+    <div class="search-filters">
+      <div class="filter-group">
+        <mat-icon>filter_list</mat-icon>
+        <select [(ngModel)]="selectedStatus" (ngModelChange)="onFilterChange()">
+          <option [value]="null">Estado: Todos</option>
+          <option value="PENDING">Pendiente</option>
+          <option value="IN_PROGRESS">En Progreso</option>
+          <option value="DONE">Completada</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <mat-icon>category</mat-icon>
+        <select [(ngModel)]="selectedCategory" (ngModelChange)="onFilterChange()">
+          <option [value]="null">Categoría: Todas</option>
+          @for (cat of categories; track cat) { <option [value]="cat">{{ cat }}</option> }
+        </select>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="icon-btn" (click)="toggleHeatmap()" [matTooltip]="'Mapa de actividad'" [class.active]="showHeatmap()">
+        <mat-icon>grid_view</mat-icon>
+      </button>
+      <button class="icon-btn" (click)="toggleTemplates()" [matTooltip]="'Plantillas'" [class.active]="showTemplates()">
+        <mat-icon>content_copy</mat-icon>
+      </button>
+      <button class="add-btn" (click)="openForm()">
+        <mat-icon>add</mat-icon>
+        Nueva Actividad
+      </button>
+    </div>
+  </div>
+
+  <!-- Heatmap (toggleable) -->
+  @if (showHeatmap()) {
+    <app-activity-heatmap />
+  }
+
+  <!-- Templates panel -->
+  @if (showTemplates()) {
+    <div class="templates-panel">
+      <h4 class="panel-title"><mat-icon>content_copy</mat-icon> Plantillas</h4>
+      @if (svc.templates().length === 0) {
+        <p class="panel-empty">Sin plantillas aún. Crea una actividad y márcala como plantilla.</p>
+      } @else {
+        <div class="templates-grid">
+          @for (t of svc.templates(); track t.id) {
+            <div class="template-card">
+              <mat-icon class="tmpl-icon">{{ t.icon || 'content_copy' }}</mat-icon>
+              <div class="tmpl-info">
+                <span class="tmpl-title">{{ t.title }}</span>
+                <span class="tmpl-meta">{{ t.category }} · {{ t.priority }}</span>
+              </div>
+              <button class="tmpl-use-btn" (click)="useTemplate(t)" matTooltip="Usar plantilla">
+                <mat-icon>add_circle</mat-icon>
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Form Overlay -->
+  @if (showForm()) {
+    <div class="form-overlay">
+      <div class="form-container">
+        <header>
+          <h3>{{ editingActivity() ? 'Editar Actividad' : 'Nueva Actividad' }}</h3>
+          <button mat-icon-button (click)="closeForm()"><mat-icon>close</mat-icon></button>
+        </header>
+        <app-activity-form [activity]="editingActivity()" (saved)="onFormSaved()" (cancel)="closeForm()" />
+      </div>
+    </div>
+  }
+
+  <!-- Focus Mode -->
+  @if (focusActivity(); as fa) {
+    <app-focus-mode
+      [activity]="fa"
+      (closed)="focusActivity.set(null)"
+      (completed)="svc.loadStats(); svc.loadActivities(pageIndex, pageSize)"
+    />
+  }
+
+  <!-- Content States -->
+  @if (svc.loading()) {
+    <div class="loading-state"><span class="loader"></span><p>Cargando actividades...</p></div>
+  } @else if (svc.error()) {
+    <div class="error-state">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ svc.error() }}</p>
+      <button (click)="onFilterChange()">Reintentar</button>
+    </div>
+  } @else if (svc.activities().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon"><mat-icon>auto_awesome</mat-icon></div>
+      <h2>No hay actividades aquí</h2>
+      <p>Tu lista está limpia. ¡Es hora de empezar algo nuevo!</p>
+      <button class="add-btn" (click)="openForm()">Comenzar ahora</button>
+    </div>
+  } @else {
+    <div class="activities-grid">
+      @for (a of svc.activities(); track a.id) {
+        <div class="activity-card" [class]="'status-' + a.status.toLowerCase()">
+          <div class="status-visual">
+            <div class="progress-circle" [class]="a.status.toLowerCase()">
+              <mat-icon>{{ a.icon || 'favorite' }}</mat-icon>
+            </div>
+          </div>
+
+          <div class="card-main">
+            <div class="card-title-row">
+              <h3 class="title">{{ a.title }}</h3>
+              @if (a.recurrencePattern !== 'NONE') {
+                <span class="recurrence-badge" [matTooltip]="'Repite: ' + recurrenceLabel(a.recurrencePattern)">
+                  <mat-icon>repeat</mat-icon>{{ recurrenceLabel(a.recurrencePattern) }}
+                </span>
+              }
+              @if (a.isTemplate) {
+                <span class="template-badge"><mat-icon>content_copy</mat-icon>Plantilla</span>
+              }
+            </div>
+            @if (a.description) { <p class="desc">{{ a.description }}</p> }
+
+            <!-- Time tracking -->
+            @if (a.estimatedMinutes || a.actualMinutes) {
+              <div class="time-track-row">
+                @if (a.estimatedMinutes) {
+                  <span class="time-badge est" matTooltip="Tiempo estimado">
+                    <mat-icon>timer</mat-icon>{{ formatMinutes(a.estimatedMinutes) }}
+                  </span>
+                }
+                @if (a.actualMinutes) {
+                  <span class="time-badge actual" matTooltip="Tiempo real">
+                    <mat-icon>schedule</mat-icon>{{ formatMinutes(a.actualMinutes) }}
+                  </span>
+                  @if (efficiencyPercent(a); as pct) {
+                    <span class="eff-badge" [class]="efficiencyClass(pct)" [matTooltip]="'Eficiencia: ' + pct + '%'">
+                      {{ pct >= 100 ? '⚡' : pct >= 70 ? '✓' : '↓' }} {{ pct }}%
+                    </span>
+                  }
+                }
+                @if (a.energyLevel) {
+                  <span class="energy-pill" [matTooltip]="'Energía: ' + a.energyLevel">
+                    {{ energyIcon(a.energyLevel) }} {{ a.energyLevel }}
+                  </span>
+                }
+              </div>
+            }
+
+            <!-- Steps badge -->
+            @if (a.stepCount > 0) {
+              <button class="steps-badge" (click)="toggleSteps(a.id)"
+                      [matTooltip]="isStepsExpanded(a.id) ? 'Ocultar pasos' : 'Ver pasos'">
+                <mat-icon>checklist</mat-icon>
+                {{ a.completedStepCount }}/{{ a.stepCount }}
+                <mat-icon>{{ isStepsExpanded(a.id) ? 'expand_less' : 'expand_more' }}</mat-icon>
+              </button>
+            } @else {
+              <button class="steps-badge ghost" (click)="toggleSteps(a.id)" matTooltip="Agregar pasos">
+                <mat-icon>add</mat-icon> Pasos
+              </button>
+            }
+
+            <!-- Expanded steps -->
+            @if (isStepsExpanded(a.id)) {
+              <app-activity-steps [activityId]="a.id" />
+            }
+          </div>
+
+          <div class="card-meta">
+            <div class="meta-item">
+              <mat-icon>calendar_today</mat-icon>
+              <span>{{ a.scheduledDate || 'Sin fecha' }}</span>
+            </div>
+            @if (a.scheduledTime) {
+              <div class="meta-item">
+                <mat-icon>access_time</mat-icon>
+                <span>{{ formatTime(a.scheduledTime) }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="card-actions">
+            <span class="priority-pill" [class]="'p-' + a.priority.toLowerCase()">{{ a.priority }}</span>
+            <span class="category-chip">{{ a.category }}</span>
+
+            <div class="status-selector">
+              <button [matMenuTriggerFor]="statusMenu" class="status-btn">
+                {{ statusLabel(a.status) }}<mat-icon>expand_more</mat-icon>
+              </button>
+              <mat-menu #statusMenu="matMenu">
+                <button mat-menu-item (click)="changeStatus(a, 'PENDING')">Pendiente</button>
+                <button mat-menu-item (click)="changeStatus(a, 'IN_PROGRESS')">En Progreso</button>
+                <button mat-menu-item (click)="changeStatus(a, 'DONE')">Completada</button>
+              </mat-menu>
+            </div>
+
+            <div class="op-btns">
+              @if (a.status !== 'DONE') {
+                <button mat-icon-button (click)="startFocus(a)" matTooltip="Modo Foco">
+                  <mat-icon>timer</mat-icon>
+                </button>
+              }
+              <button mat-icon-button (click)="openForm(a)"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button color="warn" (click)="deleteActivity(a)"><mat-icon>delete</mat-icon></button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="pagination-footer">
+      <mat-paginator
+        [length]="svc.totalElements()"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="[8, 12, 24]"
+        (page)="onPage($event)"
+        showFirstLastButtons
+      />
+    </div>
+  }
+</div>

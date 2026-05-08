@@ -16,6 +16,17 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:rickmartinezbanda@gmail.com}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
 
 jwt:
   secret: ${JWT_SECRET:dev-secret-32-chars-minimum-here!}
@@ -24,6 +35,11 @@ jwt:
 
 server:
   port: 8080
+
+notification:
+  daily:
+    cron: ${NOTIFICATION_CRON:0 0 7 * * *}
+    from: ${MAIL_USERNAME:rickmartinezbanda@gmail.com}
 
 springdoc:
   swagger-ui:

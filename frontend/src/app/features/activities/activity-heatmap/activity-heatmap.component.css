@@ -1,0 +1,113 @@
+.heatmap-wrapper {
+  padding: 0;
+  height: 100%;
+}
+
+.heatmap-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.heatmap-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #71717a;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legend-label {
+  font-size: 0.65rem;
+  color: #71717a;
+}
+
+.legend-cell {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.heatmap-grid-wrapper {
+  display: flex;
+  gap: 12px;
+}
+
+.day-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 20px;
+}
+
+.day-label {
+  font-size: 0.7rem;
+  color: #71717a;
+  height: 16px;
+  line-height: 16px;
+}
+
+.heatmap-scroll {
+  overflow-x: auto;
+  flex: 1;
+}
+
+.month-labels {
+  display: grid;
+  grid-auto-columns: 20px;
+  grid-auto-flow: column;
+  gap: 4px;
+  margin-bottom: 8px;
+  height: 20px;
+}
+
+.month-label {
+  font-size: 0.6rem;
+  color: #71717a;
+  white-space: nowrap;
+}
+
+.weeks-grid {
+  display: flex;
+  gap: 4px;
+}
+
+.week-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hm-cell {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  border: 1px solid var(--border-color);
+  transition: all 0.2s;
+}
+
+.hm-cell:hover { opacity: 0.8; }
+
+/* Intensity classes */
+/* Intensity classes - GitHub Green Sketch */
+.empty { background: transparent; border: none !important; }
+.i0 { background: var(--bg-surface); border: 1px solid var(--border-color); }
+.i1 { background: #dcfce7; border: 1px solid #166534; }
+.i2 { background: #86efac; border: 1px solid #166534; }
+.i3 { background: #22c55e; border: 1px solid #166534; }
+.i4 { background: #166534; border: 1px solid #166534; }
+
+/* Legend uses same classes */
+.legend-cell { width: 18px; height: 18px; border-radius: 3px; }
+.legend-cell.i0 { background: var(--bg-surface); border: 1px solid var(--border-color); }
+.legend-cell.i1 { background: #dcfce7; border: 1px solid #166534; }
+.legend-cell.i2 { background: #86efac; border: 1px solid #166534; }
+.legend-cell.i3 { background: #22c55e; border: 1px solid #166534; }
+.legend-cell.i4 { background: #166534; border: 1px solid #166534; }

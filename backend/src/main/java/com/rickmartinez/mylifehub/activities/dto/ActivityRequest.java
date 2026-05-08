@@ -3,6 +3,9 @@ package com.rickmartinez.mylifehub.activities.dto;
 import com.rickmartinez.mylifehub.activities.ActivityCategory;
 import com.rickmartinez.mylifehub.activities.ActivityPriority;
 import com.rickmartinez.mylifehub.activities.ActivityStatus;
+import com.rickmartinez.mylifehub.activities.EnergyLevel;
+import com.rickmartinez.mylifehub.activities.RecurrencePattern;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -17,5 +20,11 @@ public record ActivityRequest(
         ActivityStatus status,
         LocalDate scheduledDate,
         LocalTime scheduledTime,
-        boolean recurring
+        RecurrencePattern recurrencePattern,
+        LocalDate recurrenceEndDate,
+        @Min(1) Integer estimatedMinutes,
+        EnergyLevel energyLevel,
+        Long projectId,
+        boolean isTemplate,
+        String icon
 ) {}
