@@ -1,0 +1,12 @@
+version: '3.9'
+services:
+
+  backend:
+    environment:
+      SPRING_JPA_SHOW_SQL: "true"
+      SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL: "true"
+    volumes:
+      - ./backend/src:/app/src
+
+  pgadmin:
+    profiles: []
